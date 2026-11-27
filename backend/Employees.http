@@ -1,0 +1,54 @@
+@baseUrl = https://localhost:7075
+@employeeId = 3
+
+### GET ALL EMPLOYEES
+GET {{baseUrl}}/api/employees
+Accept: application/json
+
+### CREATE EMPLOYEE
+POST {{baseUrl}}/api/employees
+Content-Type: application/json
+
+{
+    "name": "Ahmed Khan",
+    "email": "ahmed@example.com",
+    "department": "Development",
+    "designation": "Software Engineer",
+    "basicSalary": 80000,
+    "allowances": 10000,
+    "deductions": 5000
+}
+
+### GET EMPLOYEE BY ID
+GET {{baseUrl}}/api/employees/{{employeeId}}
+Accept: application/json
+
+### UPDATE EMPLOYEE
+PUT {{baseUrl}}/api/employees/{{employeeId}}
+Content-Type: application/json
+
+{
+    "name": "Ahmed Khan",
+    "email": "ahmed@example.com",
+    "department": "Development",
+    "designation": "Senior Software Engineer",
+    "basicSalary": 95000,
+    "allowances": 15000,
+    "deductions": 5000
+}
+
+### DELETE EMPLOYEE
+DELETE {{baseUrl}}/api/employees/{{employeeId}}
+
+### UPDATE ATTENDANCE
+PATCH {{baseUrl}}/api/employees/{{employeeId}}/attendance
+Content-Type: application/json
+
+{
+    "status": "Present"
+}
+
+
+### GET DASHBOARD
+GET {{baseUrl}}/api/dashboard
+Accept: application/json

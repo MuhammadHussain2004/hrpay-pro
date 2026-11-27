@@ -1,0 +1,244 @@
+.page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+  .page-heading h1 {
+    font-size: 28px;
+    color: var(--sidebar);
+    margin-bottom: 5px;
+  }
+
+  .page-heading p {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+/* Buttons */
+
+button {
+  border: none;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 16px;
+  transition: 0.2s;
+}
+
+  button:hover {
+    filter: brightness(0.94);
+  }
+
+.primary-btn {
+  background: var(--primary);
+  color: white;
+}
+
+.secondary-btn {
+  background: #e2e8f0;
+  color: var(--text);
+}
+
+.edit-btn {
+  background: #e4eef9;
+  color: var(--primary);
+  padding: 7px 12px;
+}
+
+.delete-btn {
+  background: #fee2e2;
+  color: var(--danger);
+  padding: 7px 12px;
+}
+
+/* Panels */
+
+.panel {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.form-panel {
+  margin-bottom: 24px;
+}
+
+.form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+  .form-heading h3 {
+    color: var(--sidebar);
+  }
+
+/* Employee Form */
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+  .form-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sidebar);
+  }
+
+input, select {
+  width: 100%;
+  padding: 11px 13px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+  input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px #247eae20;
+  }
+
+  input.ng-invalid.ng-touched,
+  select.ng-invalid.ng-touched {
+    border-color: var(--danger);
+  }
+
+.error-message {
+  color: var(--danger);
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+  margin-top: 22px;
+}
+
+/* Search and Filter */
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+  .toolbar input {
+    max-width: 320px;
+  }
+
+  .toolbar select {
+    max-width: 220px;
+  }
+
+/* Employee Table */
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+th {
+  background: var(--background);
+  color: var(--muted);
+  text-align: left;
+  padding: 14px;
+}
+
+td {
+  padding: 15px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr:hover {
+  background: #f8fafc;
+}
+
+.employee-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.employee-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #e4eef9;
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.employee-info strong {
+  color: var(--sidebar);
+}
+
+.employee-info small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 30px;
+  color: var(--muted);
+}
+
+.table-footer {
+  margin-top: 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Responsive Design */
+
+@media (max-width: 1000px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .page-heading {
+    flex-wrap: wrap;
+  }
+}

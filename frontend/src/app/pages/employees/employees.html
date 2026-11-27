@@ -1,0 +1,284 @@
+<div class="page-heading">
+
+  <div>
+    <h1>Employee Management</h1>
+    <p>Manage your organization's workforce.</p>
+  </div>
+
+  <button class="primary-btn" (click)="openAddForm()">
+    + Add Employee
+  </button>
+
+</div>
+
+@if (showForm) {
+
+<div class="panel form-panel">
+
+  <div class="form-heading">
+
+    <h3>
+      {{
+ editingId === null
+                    ? 'Add New Employee'
+                    : 'Edit Employee'
+      }}
+    </h3>
+
+    <button class="secondary-btn"
+            (click)="closeForm()">
+      Close
+    </button>
+
+  </div>
+
+  <form [formGroup]="employeeForm"
+        (ngSubmit)="saveEmployee()">
+
+    <div class="form-grid">
+
+      <div class="form-field">
+        <label for="name">Employee Name *</label>
+        <input id="name"
+               type="text"
+               formControlName="name"
+               placeholder="Enter full name">
+      </div>
+
+      <div class="form-field">
+        <label for="email">Email Address *</label>
+        <input id="email"
+               type="email"
+               formControlName="email"
+               placeholder="Enter email address">
+      </div>
+
+      <div class="form-field">
+        <label for="department">Department *</label>
+
+        <select id="department"
+                formControlName="department">
+
+          <option value="">Select Department</option>
+
+          @for (department of departments;
+          track department) {
+
+          <option [value]="department">
+            {{ department }}
+          </option>
+
+          }
+
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="designation">Designation *</label>
+        <input id="designation"
+               type="text"
+               formControlName="designation"
+               placeholder="Enter job title">
+      </div>
+
+      <div class="form-field">
+        <label for="basicSalary">Basic Salary (PKR) *</label>
+        <input id="basicSalary"
+               type="number"
+               formControlName="basicSalary">
+      </div>
+
+      <div class="form-field">
+        <label for="allowances">Allowances (PKR)</label>
+        <input id="allowances"
+               type="number"
+               formControlName="allowances">
+      </div>
+
+      <div class="form-field">
+        <label for="deductions">Deductions (PKR)</label>
+        <input id="deductions"
+               type="number"
+               formControlName="deductions">
+      </div>
+
+    </div>
+
+    @if (employeeForm.invalid && employeeForm.touched) {
+
+    <p class="error-message">
+      Please enter valid details in the highlighted
+      fields. Basic salary must be positive and
+      allowances and deductions cannot be negative.
+    </p>
+
+    }
+
+    @if (salaryError) {
+
+    <p class="error-message">{{ salaryError }}</p>
+
+    }
+
+    <div class="form-actions">
+
+      <button type="button"
+              class="secondary-btn"
+              (click)="closeForm()">
+        Cancel
+      </button>
+
+      <button type="submit" class="primary-btn">
+
+        {{
+ editingId === null
+                        ? 'Save Employee'
+                        : 'Update Employee'
+        }}
+
+      </button>
+
+    </div>
+
+  </form>
+
+</div>
+
+}
+
+<div class="panel">
+
+  <div class="toolbar">
+
+    <input type="search"
+           placeholder="Search employees..."
+           aria-label="Search employees"
+           #searchInput
+           [value]="search()"
+           (input)="search.set(searchInput.value)">
+
+    <select #departmentFilter
+            aria-label="Filter by department"
+            [value]="selectedDepartment()"
+            (change)="selectedDepartment.set(departmentFilter.value)">
+
+      <option value="">All Departments</option>
+
+      @for (department of departments; track department) {
+
+      <option [value]="department">
+        {{ department }}
+      </option>
+
+      }
+
+    </select>
+
+  </div>
+
+  @if (hr.loading()) {
+  <p>Loading employees from server...</p>
+  }
+
+  @if (hr.loadError()) {
+  <p>{{ hr.loadError() }}</p>
+
+  <button type="button"
+          [disabled]="saving"
+          (click)="hr.loadEmployees()">
+
+    Retry
+
+  </button>
+  }
+
+  <div class="table-wrapper">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Employee ID</th>
+          <th>Employee</th>
+          <th>Department</th>
+          <th>Basic Salary</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (employee of filteredEmployees();
+        track employee.id) {
+
+        <tr>
+
+          <td>EMP-{{ employee.id }}</td>
+
+          <td>
+
+            <div class="employee-info">
+
+              <div class="employee-avatar">
+                {{ employee.name.charAt(0) }}
+              </div>
+
+              <div>
+                <strong>{{ employee.name }}</strong>
+                <small>{{ employee.email }}</small>
+                <small>{{ employee.designation }}</small>
+              </div>
+
+            </div>
+
+          </td>
+
+          <td>{{ employee.department }}</td>
+
+          <td>
+            PKR {{ employee.basicSalary | number }}
+          </td>
+
+          <td>
+
+            <div class="action-buttons">
+
+              <button class="edit-btn"
+                      (click)="openEditForm(employee)">
+                Edit
+              </button>
+
+              <button class="delete-btn"
+                      (click)="deleteEmployee(employee.id)">
+                Delete
+              </button>
+
+            </div>
+
+          </td>
+
+        </tr>
+
+        } @empty {
+
+        <tr>
+          <td colspan="5" class="empty-state">
+            No employees found.
+          </td>
+        </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <div class="table-footer">
+
+    Showing {{ filteredEmployees().length }}
+    of {{ hr.employees().length }} employees
+  </div>
+
+</div>

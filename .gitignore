@@ -1,0 +1,33 @@
+# Angular dependencies and generated files
+node_modules/
+dist/
+.angular/
+coverage/
+
+# ASP.NET Core generated files
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Production.json
+
+# Database files and backups
+*.mdf
+*.ldf
+*.bak
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

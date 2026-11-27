@@ -1,0 +1,196 @@
+.page-heading {
+  margin-bottom: 24px;
+}
+
+  .page-heading h1 {
+    font-size: 28px;
+    color: var(--sidebar);
+    margin-bottom: 5px;
+  }
+
+  .page-heading p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+/* Attendance Statistics */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-left: 4px solid #94a3b8;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+  .stat-card p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  .stat-card h2 {
+    font-size: 30px;
+    margin: 8px 0;
+  }
+
+  .stat-card small {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .stat-card[data-status="Present"] {
+    border-left-color: #168b65;
+    color: #168b65;
+  }
+
+  .stat-card[data-status="Absent"] {
+    border-left-color: #dc2626;
+    color: #dc2626;
+  }
+
+  .stat-card[data-status="On Leave"] {
+    border-left-color: #d58a2a;
+    color: #d58a2a;
+  }
+
+  .stat-card[data-status="Not Marked"] {
+    color: #64748b;
+  }
+
+/* Attendance Panel */
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+  .panel-heading h3 {
+    color: var(--sidebar);
+  }
+
+.save-info {
+  color: var(--success);
+  font-size: 12px;
+}
+
+/* Attendance Table */
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+th {
+  text-align: left;
+  padding: 14px;
+  background: var(--background);
+  color: var(--muted);
+}
+
+td {
+  padding: 15px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr:hover {
+  background: #f8fafc;
+}
+
+.employee-name {
+  font-weight: 600;
+  color: var(--sidebar);
+}
+
+/* Attendance Dropdown */
+
+select {
+  width: 160px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+  select[data-status="Present"] {
+    background: #dcfce7;
+    color: #166534;
+  }
+
+  select[data-status="Absent"] {
+    background: #fee2e2;
+    color: #b91c1c;
+  }
+
+  select[data-status="On Leave"] {
+    background: #fef3c7;
+    color: #a16207;
+  }
+
+  select[data-status="Not Marked"] {
+    background: #e2e8f0;
+    color: #475569;
+  }
+
+  select option {
+    background: white;
+    color: var(--text);
+  }
+
+  select:focus {
+    outline: 2px solid var(--primary);
+  }
+
+.empty-state {
+  text-align: center;
+  padding: 30px;
+  color: var(--muted);
+}
+
+.table-footer {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Responsive Design */
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-heading {
+    flex-wrap: wrap;
+  }
+}

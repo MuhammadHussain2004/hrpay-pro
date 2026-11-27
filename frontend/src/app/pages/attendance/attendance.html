@@ -1,0 +1,116 @@
+<div class="page-heading">
+
+  <h1>Attendance Management</h1>
+
+  <p>Monitor and manage employee attendance.</p>
+
+</div>
+
+<div class="stats-grid">
+
+  @for (stat of attendanceStats(); track stat.name) {
+
+  <div class="stat-card"
+       [attr.data-status]="stat.name">
+
+    <p>{{ stat.name }}</p>
+
+    <h2>{{ stat.count }}</h2>
+
+    <small>Employees</small>
+
+  </div>
+
+  }
+
+</div>
+
+<div class="panel">
+
+  <div class="panel-heading">
+
+    <h3>Employee Attendance</h3>
+
+    <span class="save-info">
+      ● Changes saved automatically
+    </span>
+
+  </div>
+
+  <div class="table-wrapper">
+
+    <table>
+
+      <thead>
+
+        <tr>
+          <th>Employee ID</th>
+          <th>Employee Name</th>
+          <th>Department</th>
+          <th>Attendance Status</th>
+        </tr>
+
+      </thead>
+
+      <tbody>
+
+        @for (employee of hr.employees();
+        track employee.id) {
+
+        <tr>
+
+          <td>EMP-{{ employee.id }}</td>
+
+          <td class="employee-name">
+            {{ employee.name }}
+          </td>
+
+          <td>{{ employee.department }}</td>
+
+          <td>
+
+            <select #attendanceSelect
+                    [attr.data-status]="employee.attendance"
+                    [attr.aria-label]="'Attendance for ' + employee.name"
+                    [disabled]="savingAttendance() || hr.loading()"
+                    (change)="updateAttendance(employee.id, attendanceSelect)">
+
+              @for (status of statuses; track status) {
+
+              <option [value]="status"
+                      [selected]="status === employee.attendance">
+
+                {{ status }}
+
+              </option>
+
+              }
+
+            </select>
+
+          </td>
+
+        </tr>
+
+        } @empty {
+
+        <tr>
+          <td colspan="4" class="empty-state">
+            No employees available.
+          </td>
+        </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <div class="table-footer">
+
+    Total Employees: {{ hr.employees().length }}
+  </div>
+
+</div>

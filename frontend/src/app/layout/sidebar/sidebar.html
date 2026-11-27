@@ -1,0 +1,42 @@
+<aside class="sidebar">
+
+  <div class="brand">
+    <div class="logo">H</div>
+
+    <div>
+      <h2>HRPay Pro</h2>
+      <small>HR & Payroll System</small>
+    </div>
+  </div>
+
+  <p class="menu-title">MAIN MENU</p>
+
+  <nav>
+    @for (item of menuItems; track item.route) {
+
+    <a class="menu-item"
+       [routerLink]="item.route"
+       routerLinkActive="active"
+       ariaCurrentWhenActive="page">
+
+      <span class="menu-icon">{{ item.icon }}</span>
+
+      <span>{{ item.name }}</span>
+
+    </a>
+
+    }
+  </nav>
+
+  <div class="sidebar-footer">
+
+    <div class="avatar">HR</div>
+
+    <div>
+      <strong>Administrator</strong>
+      <small>HR Department</small>
+    </div>
+
+  </div>
+
+</aside>

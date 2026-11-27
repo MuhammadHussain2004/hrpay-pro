@@ -1,0 +1,217 @@
+<div class="page-heading">
+
+  @if (loading()) {
+
+  <p>Loading dashboard...</p>
+
+  }
+
+  @if (loadError()) {
+
+  <p>{{ loadError() }}</p>
+
+  <button type="button"
+          (click)="loadDashboard()">
+
+    Retry
+
+  </button>
+
+  }
+
+  <h1>Dashboard</h1>
+
+  <p>Welcome back! Here is your workforce overview.</p>
+
+</div>
+
+<div class="stats-grid">
+
+  <div class="stat-card">
+    <div class="stat-icon blue">▦</div>
+    <p>Total Employees</p>
+    <h2>{{ totalEmployees() }}</h2>
+    <small>Workforce strength</small>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon green">✓</div>
+    <p>Present</p>
+    <h2>{{ present() }}</h2>
+    <small>Current attendance</small>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon orange">◷</div>
+    <p>On Leave</p>
+    <h2>{{ onLeave() }}</h2>
+    <small>Current leave status</small>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon purple">₨</div>
+    <p>Monthly Payroll</p>
+    <h2>PKR {{ totalPayroll() | number }}</h2>
+    <small>Total net salaries</small>
+  </div>
+
+</div>
+
+<div class="charts-grid">
+
+  <div class="panel">
+
+    <h3>Department Overview</h3>
+
+    @for (department of departments(); track department.name) {
+
+    <div class="department-row">
+
+      <span>{{ department.name }}</span>
+
+      <div class="progress-track">
+
+        <div class="progress-fill"
+             [style.width.%]="department.percentage">
+        </div>
+
+      </div>
+
+      <strong>{{ department.count }}</strong>
+
+    </div>
+
+    } @empty {
+
+    <p>No departments available.</p>
+
+    }
+
+  </div>
+
+  <div class="panel">
+
+    <h3>Attendance Overview</h3>
+
+    <div class="attendance-content">
+
+      <div class="donut"
+           [style.background]="attendanceChart()">
+
+        <div class="donut-center">
+
+          <strong>
+            {{ attendanceRate() | number:'1.0-0' }}%
+          </strong>
+
+          <small>Present</small>
+
+        </div>
+
+      </div>
+
+      <div class="legend">
+
+        <div class="legend-row">
+          <span class="dot present-dot"></span>
+          <span>Present</span>
+          <strong>{{ present() }}</strong>
+        </div>
+
+        <div class="legend-row">
+          <span class="dot absent-dot"></span>
+          <span>Absent</span>
+          <strong>{{ absent() }}</strong>
+        </div>
+
+        <div class="legend-row">
+          <span class="dot leave-dot"></span>
+          <span>On Leave</span>
+          <strong>{{ onLeave() }}</strong>
+        </div>
+
+        <div class="legend-row">
+          <span class="dot unmarked-dot"></span>
+          <span>Not Marked</span>
+          <strong>{{ notMarked() }}</strong>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<div class="panel">
+
+  <div class="panel-heading">
+
+    <h3>Employee Overview</h3>
+
+    <a routerLink="/employees" class="view-all">
+      View All →
+    </a>
+
+  </div>
+
+  <div class="table-wrapper">
+
+    <table>
+
+      <thead>
+        <tr>
+          <th>Employee ID</th>
+          <th>Employee Name</th>
+          <th>Department</th>
+          <th>Net Salary</th>
+          <th>Attendance</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (employee of recentEmployees();
+        track employee.id) {
+
+        <tr>
+
+          <td>EMP-{{ employee.id }}</td>
+
+          <td class="employee-name">
+            {{ employee.name }}
+          </td>
+
+          <td>{{ employee.department }}</td>
+
+          <td>
+            PKR {{ employee.netSalary | number }}
+          </td>
+
+          <td>
+            <span class="status"
+                  [attr.data-status]="employee.attendance">
+
+              {{ employee.attendance }}
+
+            </span>
+          </td>
+
+        </tr>
+
+        } @empty {
+
+        <tr>
+          <td colspan="5">No employees found.</td>
+        </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
