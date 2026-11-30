@@ -1,12 +1,20 @@
-<div class="app-layout">
+<div [class.app-layout]="auth.isLoggedIn()">
+
+  @if (auth.isLoggedIn()) {
 
   <app-sidebar></app-sidebar>
 
-  <div class="main-layout">
+  }
+
+  <div [class.main-layout]="auth.isLoggedIn()">
+
+    @if (auth.isLoggedIn()) {
 
     <app-navbar></app-navbar>
 
-    <main class="page-content">
+    }
+
+    <main [class.page-content]="auth.isLoggedIn()">
 
       <router-outlet></router-outlet>
 
