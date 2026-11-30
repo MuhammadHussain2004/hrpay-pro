@@ -12,13 +12,25 @@
     </div>
 
     <div class="profile">
-      <div class="profile-avatar">AD</div>
+
+      <div class="profile-avatar">
+        {{ getUserInitial() }}
+      </div>
 
       <div>
-        <strong>Admin</strong>
-        <small>HR Manager</small>
+
+        <strong>
+          {{ auth.user()?.name || 'User' }}
+        </strong>
+
+        <small>
+          {{ auth.user()?.email || 'Workspace Owner' }}
+        </small>
+
       </div>
+
     </div>
+
     <button type="button"
             class="logout-btn"
             (click)="logout()">
@@ -26,6 +38,7 @@
       Logout
 
     </button>
+
   </div>
 
 </header>

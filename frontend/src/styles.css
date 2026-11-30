@@ -65,3 +65,60 @@ select:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 3px;
 }
+
+/* Global reusable modal */
+
+dialog.app-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(720px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  height: fit-content;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  box-sizing: border-box;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  animation: modalEnter 0.2s ease-out;
+}
+
+  dialog.app-modal::backdrop {
+    background: rgba(15, 23, 42, 0.60);
+    backdrop-filter: blur(3px);
+  }
+
+html:has(dialog.app-modal[open]),
+body:has(dialog.app-modal[open]) {
+  overflow: hidden;
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 600px) {
+  dialog.app-modal {
+    padding: 16px;
+    border-radius: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.app-modal {
+    animation: none;
+  }
+}

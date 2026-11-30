@@ -12,6 +12,7 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<Employee> Employees { get; set; }
+    public DbSet<AppUser> Users { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -35,5 +36,38 @@ public class AppDbContext : DbContext
 
             entity.Property(e => e.Deductions).HasPrecision(18, 2);
         });
+        modelBuilder.Entity<AppUser>(entity =>
+        {
+            entity.HasKey(u => u.Id);
+
+            entity.Property(u => u.Name)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(u => u.Email)
+                .IsRequired()
+                .HasMaxLength(150);
+
+            entity.Property(u => u.NormalizedEmail)
+                .IsRequired()
+                .HasMaxLength(150);
+
+            entity.HasIndex(u => u.NormalizedEmail)
+                .IsUnique();
+
+            entity.Property(u => u.PasswordHash)
+                .IsRequired()
+                .HasMaxLength(500);
+
+            entity.Property(u => u.CreatedAt)
+                .IsRequired();
+        });
+
+        modelBuilder.Entity<Employee>()
+    .HasOne<AppUser>()
+    .WithMany()
+    .HasForeignKey(e => e.UserId)
+    .OnDelete(DeleteBehavior.Restrict);
+
     }
 }

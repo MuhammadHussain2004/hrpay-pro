@@ -12,13 +12,22 @@ export class Navbar {
 
   today = new Date();
 
-  private auth = inject(Auth);
+  auth = inject(Auth);
+
+  getUserInitial(): string {
+
+    return this.auth.user()?.name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(word => word.charAt(0).toUpperCase())
+      .join('') || 'U';
+
+  }
 
   logout(): void {
 
     this.auth.logout();
 
   }
-
 }
-

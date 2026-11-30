@@ -5,8 +5,11 @@ namespace HRPayPro.Api.DTOs;
 public class LoginDto
 {
     [Required]
-    public string Username { get; set; } = string.Empty;
+    [EmailAddress]
+    [StringLength(150)]
+    public string Email { get; set; } = string.Empty;
 
     [Required]
+    [StringLength(128)]
     public string Password { get; set; } = string.Empty;
 }

@@ -7,6 +7,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using Microsoft.AspNetCore.Identity;
+using HRPayPro.Api.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,15 +23,20 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 );
 
 
+var allowedOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? Array.Empty<string>();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AngularPolicy", policy =>
     {
-        policy.WithOrigins("http://localhost:4200")
+        policy.WithOrigins(allowedOrigins)
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
 });
+
 
 builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 builder.Services.AddScoped<IPayrollService, PayrollService>();
@@ -48,6 +55,24 @@ builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.MapInboundClaims = false;
+
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = context =>
+            {
+                var subject = context.Principal?
+                    .FindFirst("sub")?.Value;
+
+                if (!int.TryParse(subject, out int id) || id <= 0)
+                {
+                    context.Fail("Invalid user identity.");
+                }
+
+                return Task.CompletedTask;
+            }
+        };
+
         options.TokenValidationParameters =
             new TokenValidationParameters
             {
@@ -88,6 +113,15 @@ builder.Services.AddRateLimiter(options =>
     });
 });
 
+builder.Services.AddScoped<
+  IPasswordHasher<AppUser>,
+  PasswordHasher<AppUser>>();
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<
+    ICurrentUserService,
+    CurrentUserService>();
 
 var app = builder.Build();
 

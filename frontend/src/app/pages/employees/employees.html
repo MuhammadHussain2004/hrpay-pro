@@ -5,19 +5,26 @@
     <p>Manage your organization's workforce.</p>
   </div>
 
-  <button class="primary-btn" (click)="openAddForm()">
+  <button type="button"
+          class="primary-btn"
+          (click)="openAddForm()">
+
     + Add Employee
+
   </button>
 
 </div>
 
+
 @if (showForm) {
 
-<div class="panel form-panel">
+<dialog appModal
+        class="app-modal employee-modal"
+        aria-labelledby="employee-modal-title">
 
   <div class="form-heading">
 
-    <h3>
+    <h3 id="employee-modal-title">
       {{
  editingId === null
                     ? 'Add New Employee'
@@ -25,9 +32,14 @@
       }}
     </h3>
 
-    <button class="secondary-btn"
+    <button type="button"
+            class="secondary-btn"
+            data-modal-close
+            [disabled]="saving"
             (click)="closeForm()">
-      Close
+
+      Close ✕
+
     </button>
 
   </div>
@@ -38,28 +50,43 @@
     <div class="form-grid">
 
       <div class="form-field">
-        <label for="name">Employee Name *</label>
+
+        <label for="name">
+          Employee Name *
+        </label>
+
         <input id="name"
                type="text"
                formControlName="name"
                placeholder="Enter full name">
+
       </div>
 
       <div class="form-field">
-        <label for="email">Email Address *</label>
+
+        <label for="email">
+          Email Address *
+        </label>
+
         <input id="email"
                type="email"
                formControlName="email"
                placeholder="Enter email address">
+
       </div>
 
       <div class="form-field">
-        <label for="department">Department *</label>
+
+        <label for="department">
+          Department *
+        </label>
 
         <select id="department"
                 formControlName="department">
 
-          <option value="">Select Department</option>
+          <option value="">
+            Select Department
+          </option>
 
           @for (department of departments;
           track department) {
@@ -71,69 +98,104 @@
           }
 
         </select>
+
       </div>
 
       <div class="form-field">
-        <label for="designation">Designation *</label>
+
+        <label for="designation">
+          Designation *
+        </label>
+
         <input id="designation"
                type="text"
                formControlName="designation"
                placeholder="Enter job title">
+
       </div>
 
       <div class="form-field">
-        <label for="basicSalary">Basic Salary (PKR) *</label>
+
+        <label for="basicSalary">
+          Basic Salary (PKR) *
+        </label>
+
         <input id="basicSalary"
                type="number"
                formControlName="basicSalary">
+
       </div>
 
       <div class="form-field">
-        <label for="allowances">Allowances (PKR)</label>
+
+        <label for="allowances">
+          Allowances (PKR)
+        </label>
+
         <input id="allowances"
                type="number"
                formControlName="allowances">
+
       </div>
 
       <div class="form-field">
-        <label for="deductions">Deductions (PKR)</label>
+
+        <label for="deductions">
+          Deductions (PKR)
+        </label>
+
         <input id="deductions"
                type="number"
                formControlName="deductions">
+
       </div>
 
     </div>
 
+
     @if (employeeForm.invalid && employeeForm.touched) {
 
-    <p class="error-message">
+    <p class="error-message" role="alert">
+
       Please enter valid details in the highlighted
       fields. Basic salary must be positive and
       allowances and deductions cannot be negative.
+
     </p>
 
     }
 
+
     @if (salaryError) {
 
-    <p class="error-message">{{ salaryError }}</p>
+    <p class="error-message" role="alert">
+      {{ salaryError }}
+    </p>
 
     }
+
 
     <div class="form-actions">
 
       <button type="button"
               class="secondary-btn"
+              [disabled]="saving"
               (click)="closeForm()">
+
         Cancel
+
       </button>
 
-      <button type="submit" class="primary-btn">
+      <button type="submit"
+              class="primary-btn"
+              [disabled]="saving">
 
         {{
- editingId === null
-                        ? 'Save Employee'
-                        : 'Update Employee'
+ saving
+                        ? 'Saving...'
+                        : editingId === null
+                            ? 'Save Employee'
+                            : 'Update Employee'
         }}
 
       </button>
@@ -142,9 +204,10 @@
 
   </form>
 
-</div>
+</dialog>
 
 }
+
 
 <div class="panel">
 
@@ -162,9 +225,12 @@
             [value]="selectedDepartment()"
             (change)="selectedDepartment.set(departmentFilter.value)">
 
-      <option value="">All Departments</option>
+      <option value="">
+        All Departments
+      </option>
 
-      @for (department of departments; track department) {
+      @for (department of departments;
+      track department) {
 
       <option [value]="department">
         {{ department }}
@@ -176,11 +242,16 @@
 
   </div>
 
+
   @if (hr.loading()) {
+
   <p>Loading employees from server...</p>
+
   }
 
+
   @if (hr.loadError()) {
+
   <p>{{ hr.loadError() }}</p>
 
   <button type="button"
@@ -190,13 +261,16 @@
     Retry
 
   </button>
+
   }
+
 
   <div class="table-wrapper">
 
     <table>
 
       <thead>
+
         <tr>
           <th>Employee ID</th>
           <th>Employee</th>
@@ -204,6 +278,7 @@
           <th>Basic Salary</th>
           <th>Actions</th>
         </tr>
+
       </thead>
 
       <tbody>
@@ -213,27 +288,43 @@
 
         <tr>
 
-          <td>EMP-{{ employee.id }}</td>
+          <td>
+            EMP-{{ employee.id }}
+          </td>
 
           <td>
 
             <div class="employee-info">
 
               <div class="employee-avatar">
+
                 {{ employee.name.charAt(0) }}
+
               </div>
 
               <div>
-                <strong>{{ employee.name }}</strong>
-                <small>{{ employee.email }}</small>
-                <small>{{ employee.designation }}</small>
+
+                <strong>
+                  {{ employee.name }}
+                </strong>
+
+                <small>
+                  {{ employee.email }}
+                </small>
+
+                <small>
+                  {{ employee.designation }}
+                </small>
+
               </div>
 
             </div>
 
           </td>
 
-          <td>{{ employee.department }}</td>
+          <td>
+            {{ employee.department }}
+          </td>
 
           <td>
             PKR {{ employee.basicSalary | number }}
@@ -243,14 +334,20 @@
 
             <div class="action-buttons">
 
-              <button class="edit-btn"
+              <button type="button"
+                      class="edit-btn"
                       (click)="openEditForm(employee)">
+
                 Edit
+
               </button>
 
-              <button class="delete-btn"
+              <button type="button"
+                      class="delete-btn"
                       (click)="deleteEmployee(employee.id)">
+
                 Delete
+
               </button>
 
             </div>
@@ -262,9 +359,13 @@
         } @empty {
 
         <tr>
+
           <td colspan="5" class="empty-state">
+
             No employees found.
+
           </td>
+
         </tr>
 
         }
@@ -279,6 +380,7 @@
 
     Showing {{ filteredEmployees().length }}
     of {{ hr.employees().length }} employees
+
   </div>
 
 </div>

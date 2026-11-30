@@ -1,12 +1,17 @@
 <div class="page-heading">
 
   <div>
+
     <h1>Payroll Management</h1>
 
-    <p>Manage employee compensation and salary calculations.</p>
+    <p>
+      Manage employee compensation and salary calculations.
+    </p>
+
   </div>
 
-  <button class="primary-btn"
+  <button type="button"
+          class="primary-btn"
           [disabled]="totalPayroll() === 0"
           (click)="exportPayroll()">
 
@@ -16,6 +21,7 @@
 
 </div>
 
+
 <div class="stats-grid">
 
   <div class="stat-card">
@@ -24,11 +30,14 @@
 
     <p>Basic Salaries</p>
 
-    <h2>PKR {{ totalBasicSalary() | number }}</h2>
+    <h2>
+      PKR {{ totalBasicSalary() | number }}
+    </h2>
 
     <small>Total basic compensation</small>
 
   </div>
+
 
   <div class="stat-card">
 
@@ -36,11 +45,14 @@
 
     <p>Total Allowances</p>
 
-    <h2>PKR {{ totalAllowances() | number }}</h2>
+    <h2>
+      PKR {{ totalAllowances() | number }}
+    </h2>
 
     <small>Additional compensation</small>
 
   </div>
+
 
   <div class="stat-card">
 
@@ -48,11 +60,14 @@
 
     <p>Total Deductions</p>
 
-    <h2>PKR {{ totalDeductions() | number }}</h2>
+    <h2>
+      PKR {{ totalDeductions() | number }}
+    </h2>
 
     <small>Salary deductions</small>
 
   </div>
+
 
   <div class="stat-card">
 
@@ -60,7 +75,9 @@
 
     <p>Net Payroll</p>
 
-    <h2>PKR {{ totalPayroll() | number }}</h2>
+    <h2>
+      PKR {{ totalPayroll() | number }}
+    </h2>
 
     <small>Total payable salaries</small>
 
@@ -68,18 +85,29 @@
 
 </div>
 
+
+
 @if (selectedEmployee(); as employee) {
 
-<div class="panel payslip">
+<dialog appModal
+        class="app-modal payslip-modal payslip"
+        aria-labelledby="payslip-modal-title">
 
   <div class="payslip-heading">
 
     <div>
-      <h2>HRPay Pro</h2>
+
+      <h2 id="payslip-modal-title">
+        HRPay Pro
+      </h2>
+
       <p>Employee Salary Statement</p>
+
     </div>
 
-    <button class="secondary-btn"
+    <button type="button"
+            class="secondary-btn"
+            data-modal-close
             (click)="closePayslip()">
 
       Close ✕
@@ -88,74 +116,117 @@
 
   </div>
 
+
   <div class="employee-details">
 
     <div>
+
       <small>Employee ID</small>
-      <strong>EMP-{{ employee.id }}</strong>
+
+      <strong>
+        EMP-{{ employee.id }}
+      </strong>
+
     </div>
 
     <div>
+
       <small>Employee Name</small>
-      <strong>{{ employee.name }}</strong>
+
+      <strong>
+        {{ employee.name }}
+      </strong>
+
     </div>
 
     <div>
+
       <small>Department</small>
-      <strong>{{ employee.department }}</strong>
+
+      <strong>
+        {{ employee.department }}
+      </strong>
+
     </div>
 
     <div>
+
       <small>Designation</small>
-      <strong>{{ employee.designation }}</strong>
+
+      <strong>
+        {{ employee.designation }}
+      </strong>
+
     </div>
 
   </div>
+
 
   <div class="salary-breakdown">
 
     <div class="salary-row">
+
       <span>Basic Salary</span>
+
       <strong>
         PKR {{ employee.basicSalary | number }}
       </strong>
+
     </div>
 
+
     <div class="salary-row">
+
       <span>Allowances</span>
+
       <strong>
         PKR {{ employee.allowances | number }}
       </strong>
+
     </div>
+
 
     <div class="salary-row gross">
+
       <span>Gross Salary</span>
+
       <strong>
+
         PKR {{
-                        employee.basicSalary
-                        + employee.allowances | number
+                        (employee.basicSalary + employee.allowances)
+                        | number
         }}
+
       </strong>
+
     </div>
 
+
     <div class="salary-row deduction">
+
       <span>Deductions</span>
+
       <strong>
+
         − PKR {{ employee.deductions | number }}
+
       </strong>
+
     </div>
 
   </div>
+
 
   <div class="net-pay">
 
     <span>NET PAYABLE SALARY</span>
 
     <h2>
-      PKR {{employee.netSalary | number }}
+      PKR {{ employee.netSalary | number }}
     </h2>
 
   </div>
+
 
   <p class="payslip-footer">
 
@@ -163,30 +234,55 @@
 
   </p>
 
-</div>
+
+  <div class="payslip-actions">
+
+    <button type="button"
+            class="secondary-btn"
+            (click)="closePayslip()">
+
+      Close Payslip
+
+    </button>
+
+  </div>
+
+</dialog>
 
 }
+
+
 
 <div class="panel">
 
   <div class="panel-heading">
 
     <div>
+
       <h3>Salary Register</h3>
-      <p>Employee monthly compensation details</p>
+
+      <p>
+        Employee monthly compensation details
+      </p>
+
     </div>
 
-    <span class="currency-label">Currency: PKR</span>
+    <span class="currency-label">
+      Currency: PKR
+    </span>
 
   </div>
 
+
   <div class="table-wrapper">
+
 
     @if (loading()) {
 
     <p>Loading payroll report...</p>
 
     }
+
 
     @if (loadError()) {
 
@@ -201,20 +297,29 @@
 
     }
 
+
     <table>
 
       <thead>
 
         <tr>
+
           <th>Employee</th>
+
           <th>Basic Salary</th>
+
           <th>Allowances</th>
+
           <th>Deductions</th>
+
           <th>Net Salary</th>
+
           <th>Payslip</th>
+
         </tr>
 
       </thead>
+
 
       <tbody>
 
@@ -225,30 +330,48 @@
 
           <td class="employee-info">
 
-            <strong>{{ employee.name }}</strong>
+            <strong>
+              {{ employee.name }}
+            </strong>
 
             <small>
+
               EMP-{{ employee.id }} ·
               {{ employee.department }}
+
             </small>
 
           </td>
 
-          <td>{{ employee.basicSalary | number }}</td>
 
-          <td>{{ employee.allowances | number }}</td>
+          <td>
+            {{ employee.basicSalary | number }}
+          </td>
+
+
+          <td>
+            {{ employee.allowances | number }}
+          </td>
+
 
           <td class="deduction-text">
+
             {{ employee.deductions | number }}
+
           </td>
 
+
           <td class="net-salary">
-            {{employee.netSalary | number }}
+
+            {{ employee.netSalary | number }}
+
           </td>
+
 
           <td>
 
-            <button class="view-btn"
+            <button type="button"
+                    class="view-btn"
                     (click)="viewPayslip(employee.id)">
 
               View Payslip
@@ -275,20 +398,29 @@
 
       </tbody>
 
+
       <tfoot>
 
         <tr>
 
           <td>Total Payroll</td>
 
-          <td>{{ totalBasicSalary() | number }}</td>
+          <td>
+            {{ totalBasicSalary() | number }}
+          </td>
 
-          <td>{{ totalAllowances() | number }}</td>
+          <td>
+            {{ totalAllowances() | number }}
+          </td>
 
-          <td>{{ totalDeductions() | number }}</td>
+          <td>
+            {{ totalDeductions() | number }}
+          </td>
 
           <td class="net-salary">
+
             {{ totalPayroll() | number }}
+
           </td>
 
           <td>—</td>
@@ -300,6 +432,7 @@
     </table>
 
   </div>
+
 
   <div class="table-footer">
 

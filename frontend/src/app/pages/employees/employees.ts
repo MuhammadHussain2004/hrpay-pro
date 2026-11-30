@@ -8,10 +8,13 @@ import {
 
 import { Hr } from '../../core/services/hr.ts';
 import { Employee } from '../../core/models/employee';
+import { ModalDirective }
+  from '../../core/directives/modal.directive';
+
 
 @Component({
   selector: 'app-employees',
-  imports: [ReactiveFormsModule, DecimalPipe],
+  imports: [ReactiveFormsModule, DecimalPipe, ModalDirective],
   templateUrl: './employees.html',
   styleUrl: './employees.css'
 })

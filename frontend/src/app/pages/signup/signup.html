@@ -1,0 +1,130 @@
+<div class="signup-container">
+
+  <div class="signup-card">
+
+    <div class="brand">
+
+      <div class="brand-logo">H</div>
+
+      <h1>HRPay Pro</h1>
+
+      <p>HR & Payroll Management System</p>
+
+    </div>
+
+    <div class="signup-heading">
+
+      <h2>Create your account</h2>
+
+      <p>Set up your personal HR workspace</p>
+
+    </div>
+
+    <form [formGroup]="signupForm"
+          (ngSubmit)="signup()">
+
+      <div class="form-group">
+
+        <label for="name">Full Name</label>
+
+        <input id="name"
+               type="text"
+               formControlName="name"
+               placeholder="Enter your full name"
+               autocomplete="name">
+
+      </div>
+
+      <div class="form-group">
+
+        <label for="email">Email Address</label>
+
+        <input id="email"
+               type="email"
+               formControlName="email"
+               placeholder="Enter your email address"
+               autocomplete="email">
+
+      </div>
+
+      <div class="form-group">
+
+        <label for="password">Password</label>
+
+        <input id="password"
+               type="password"
+               formControlName="password"
+               placeholder="Minimum 8 characters"
+               autocomplete="new-password">
+
+      </div>
+
+      <div class="form-group">
+
+        <label for="confirmPassword">
+          Confirm Password
+        </label>
+
+        <input id="confirmPassword"
+               type="password"
+               formControlName="confirmPassword"
+               placeholder="Re-enter your password"
+               autocomplete="new-password">
+
+      </div>
+
+      @if (errorMessage()) {
+
+      <div class="error-message" role="alert">
+
+        {{ errorMessage() }}
+
+      </div>
+
+      }
+
+      <button type="submit"
+              [disabled]="loading() || signupForm.invalid">
+
+        {{
+ loading()
+                    ? 'Creating account...'
+                    : 'Create Account'
+        }}
+
+      </button>
+
+    </form>
+
+    <div class="demo-info">
+
+      <strong>Your personal demo workspace</strong>
+
+      <p>
+        Start with 10 sample employees and explore
+        all HR and payroll features.
+      </p>
+
+      <p>
+        Use fictional details and a unique demo password.
+      </p>
+
+    </div>
+
+    <div class="signin-link">
+
+      Already have an account?
+
+      <a routerLink="/login">Sign In</a>
+
+    </div>
+
+    <div class="signup-footer">
+
+      HRPay Pro — Portfolio Demonstration
+
+    </div>
+
+  </div>
+
+</div>

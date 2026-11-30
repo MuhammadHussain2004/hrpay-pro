@@ -3,8 +3,6 @@ using HRPayPro.Api.DTOs;
 using HRPayPro.Api.Models;
 using HRPayPro.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
-using System.Threading.Tasks;
 
 namespace HRPayPro.Api.Services.Implementations;
 
@@ -12,14 +10,28 @@ public class EmployeeService : IEmployeeService
 {
     private readonly AppDbContext _context;
 
-    public EmployeeService(AppDbContext context)
+    private readonly ICurrentUserService _currentUser;
+
+    public EmployeeService(
+        AppDbContext context,
+        ICurrentUserService currentUser)
     {
         _context = context;
+
+        _currentUser = currentUser;
+    }
+
+    private IQueryable<Employee> OwnedEmployees()
+    {
+        int userId = _currentUser.UserId;
+
+        return _context.Employees
+            .Where(e => e.UserId == userId);
     }
 
     public async Task<List<Employee>> GetAllAsync()
     {
-        return await _context.Employees
+        return await OwnedEmployees()
             .AsNoTracking()
             .OrderBy(e => e.Id)
             .ToListAsync();
@@ -27,16 +39,21 @@ public class EmployeeService : IEmployeeService
 
     public async Task<Employee?> GetByIdAsync(int id)
     {
-        return await _context.Employees.FindAsync(id);
+        return await OwnedEmployees()
+            .AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == id);
     }
 
     public async Task<Employee> CreateAsync(EmployeeDto dto)
     {
-        var employee = new Employee();
+        var employee = new Employee
+        {
+            UserId = _currentUser.UserId,
+
+            Attendance = "Not Marked"
+        };
 
         ApplyDto(employee, dto);
-
-        employee.Attendance = "Not Marked";
 
         _context.Employees.Add(employee);
 
@@ -46,9 +63,11 @@ public class EmployeeService : IEmployeeService
     }
 
     public async Task<Employee?> UpdateAsync(
-        int id, EmployeeDto dto)
+        int id,
+        EmployeeDto dto)
     {
-        var employee = await _context.Employees.FindAsync(id);
+        var employee = await OwnedEmployees()
+            .FirstOrDefaultAsync(e => e.Id == id);
 
         if (employee == null)
         {
@@ -64,7 +83,8 @@ public class EmployeeService : IEmployeeService
 
     public async Task<bool> DeleteAsync(int id)
     {
-        var employee = await _context.Employees.FindAsync(id);
+        var employee = await OwnedEmployees()
+            .FirstOrDefaultAsync(e => e.Id == id);
 
         if (employee == null)
         {
@@ -78,22 +98,12 @@ public class EmployeeService : IEmployeeService
         return true;
     }
 
-    private static void ApplyDto(
-        Employee employee, EmployeeDto dto)
-    {
-        employee.Name = dto.Name.Trim();
-        employee.Email = dto.Email.Trim();
-        employee.Department = dto.Department.Trim();
-        employee.Designation = dto.Designation.Trim();
-        employee.BasicSalary = dto.BasicSalary;
-        employee.Allowances = dto.Allowances;
-        employee.Deductions = dto.Deductions;
-    }
-
     public async Task<Employee?> UpdateAttendanceAsync(
-    int id, string status)
+        int id,
+        string status)
     {
-        var employee = await _context.Employees.FindAsync(id);
+        var employee = await OwnedEmployees()
+            .FirstOrDefaultAsync(e => e.Id == id);
 
         if (employee == null)
         {
@@ -105,5 +115,24 @@ public class EmployeeService : IEmployeeService
         await _context.SaveChangesAsync();
 
         return employee;
+    }
+
+    private static void ApplyDto(
+        Employee employee,
+        EmployeeDto dto)
+    {
+        employee.Name = dto.Name.Trim();
+
+        employee.Email = dto.Email.Trim();
+
+        employee.Department = dto.Department.Trim();
+
+        employee.Designation = dto.Designation.Trim();
+
+        employee.BasicSalary = dto.BasicSalary;
+
+        employee.Allowances = dto.Allowances;
+
+        employee.Deductions = dto.Deductions;
     }
 }

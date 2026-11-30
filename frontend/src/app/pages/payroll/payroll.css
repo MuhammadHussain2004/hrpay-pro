@@ -330,3 +330,54 @@ tfoot {
     flex-wrap: wrap;
   }
 }
+
+dialog.payslip-modal {
+  width: min(600px, calc(100% - 24px));
+}
+
+
+/* Payslip Modal */
+
+dialog.app-modal.payslip-modal {
+  width: min(620px, calc(100% - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 28px;
+}
+
+.payslip-modal .payslip-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.payslip-modal .employee-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+  .payslip-modal .employee-details strong {
+    overflow-wrap: anywhere;
+  }
+
+.payslip-modal .payslip-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+@media (max-width: 600px) {
+
+  dialog.app-modal.payslip-modal {
+    padding: 18px;
+  }
+
+  .payslip-modal .employee-details {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
