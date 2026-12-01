@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Data.SqlClient;
 using HRPayPro.Api.Models;
+using System.Text;
+using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,12 +18,19 @@ builder.Services.AddControllers();
 
 builder.Services.AddOpenApi();
 
+
+// Database Configuration
+
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection")
+        builder.Configuration.GetConnectionString(
+            "DefaultConnection"
+        )
     )
 );
 
+
+// CORS Configuration
 
 var allowedOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
@@ -38,10 +47,32 @@ builder.Services.AddCors(options =>
 });
 
 
-builder.Services.AddScoped<IEmployeeService, EmployeeService>();
-builder.Services.AddScoped<IPayrollService, PayrollService>();
-builder.Services.AddScoped<IDashboardService, DashboardService>();
-var signingKey = builder.Configuration["DemoAuth:SigningKey"];
+// Dependency Injection
+
+builder.Services.AddScoped<
+    IEmployeeService, EmployeeService>();
+
+builder.Services.AddScoped<
+    IPayrollService, PayrollService>();
+
+builder.Services.AddScoped<
+    IDashboardService, DashboardService>();
+
+builder.Services.AddScoped<
+    IPasswordHasher<AppUser>,
+    PasswordHasher<AppUser>>();
+
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddScoped<
+    ICurrentUserService,
+    CurrentUserService>();
+
+
+// JWT Configuration
+
+var signingKey =
+    builder.Configuration["DemoAuth:SigningKey"];
 
 if (string.IsNullOrWhiteSpace(signingKey) ||
     Encoding.UTF8.GetByteCount(signingKey) < 32)
@@ -52,7 +83,9 @@ if (string.IsNullOrWhiteSpace(signingKey) ||
 }
 
 builder.Services
-    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddAuthentication(
+        JwtBearerDefaults.AuthenticationScheme
+    )
     .AddJwtBearer(options =>
     {
         options.MapInboundClaims = false;
@@ -64,9 +97,12 @@ builder.Services
                 var subject = context.Principal?
                     .FindFirst("sub")?.Value;
 
-                if (!int.TryParse(subject, out int id) || id <= 0)
+                if (!int.TryParse(subject, out int id)
+                    || id <= 0)
                 {
-                    context.Fail("Invalid user identity.");
+                    context.Fail(
+                        "Invalid user identity."
+                    );
                 }
 
                 return Task.CompletedTask;
@@ -85,13 +121,17 @@ builder.Services
 
                 ValidAudience = "HRPayPro.Frontend",
 
-                IssuerSigningKey = new SymmetricSecurityKey(
-                    Encoding.UTF8.GetBytes(signingKey)
-                ),
+                IssuerSigningKey =
+                    new SymmetricSecurityKey(
+                        Encoding.UTF8.GetBytes(signingKey)
+                    ),
 
                 ClockSkew = TimeSpan.FromSeconds(30)
             };
     });
+
+
+// Authorization
 
 builder.Services.AddAuthorization(options =>
 {
@@ -101,34 +141,88 @@ builder.Services.AddAuthorization(options =>
             .Build();
 });
 
+
+// Rate Limiting
+
 builder.Services.AddRateLimiter(options =>
 {
-    options.RejectionStatusCode = 429;
+    options.RejectionStatusCode =
+        StatusCodes.Status429TooManyRequests;
 
-    options.AddFixedWindowLimiter("demo-login", limiter =>
+    // Login: 5 attempts per minute per IP
+
+    options.AddPolicy("demo-login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+
+            partitionKey:
+                context.Connection.RemoteIpAddress?
+                    .ToString() ?? "unknown",
+
+            factory: _ =>
+                new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5,
+
+                    Window = TimeSpan.FromMinutes(1),
+
+                    QueueLimit = 0,
+
+                    AutoReplenishment = true
+                }
+        )
+    );
+
+
+    // Registration: 3 attempts per minute per IP
+
+    options.AddPolicy("demo-register", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+
+            partitionKey:
+                context.Connection.RemoteIpAddress?
+                    .ToString() ?? "unknown",
+
+            factory: _ =>
+                new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 3,
+
+                    Window = TimeSpan.FromMinutes(1),
+
+                    QueueLimit = 0,
+
+                    AutoReplenishment = true
+                }
+        )
+    );
+
+
+    options.OnRejected = async (context, token) =>
     {
-        limiter.PermitLimit = 5;
-        limiter.Window = TimeSpan.FromMinutes(1);
-        limiter.QueueLimit = 0;
-    });
+        await context.HttpContext.Response
+            .WriteAsJsonAsync(
+                new
+                {
+                    message =
+                        "Too many requests. Please try again shortly."
+                },
+                cancellationToken: token
+            );
+    };
 });
 
-builder.Services.AddScoped<
-  IPasswordHasher<AppUser>,
-  PasswordHasher<AppUser>>();
 
-builder.Services.AddHttpContextAccessor();
-
-builder.Services.AddScoped<
-    ICurrentUserService,
-    CurrentUserService>();
+// Build Application
 
 var app = builder.Build();
 
 
+// Development Configuration
+
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
+
     app.UseSwaggerUI(options =>
     {
         options.SwaggerEndpoint(
@@ -138,11 +232,64 @@ if (app.Environment.IsDevelopment())
     });
 }
 
+
+// Middleware Pipeline
+
 app.UseHttpsRedirection();
 
 app.UseRouting();
 
 app.UseCors("AngularPolicy");
+
+
+// Handle Portfolio Usage Limits
+
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next(context);
+    }
+    catch (EmployeeLimitException ex)
+    {
+        if (context.Response.HasStarted)
+        {
+            throw;
+        }
+
+        context.Response.StatusCode =
+            StatusCodes.Status409Conflict;
+
+        await context.Response.WriteAsJsonAsync(
+            new
+            {
+                message = ex.Message
+            }
+        );
+    }
+    catch (SqlException ex)
+        when (ex.Number == 51001)
+    {
+        if (context.Response.HasStarted)
+        {
+            throw;
+        }
+
+        context.Response.StatusCode =
+            StatusCodes.Status503ServiceUnavailable;
+
+        await context.Response.WriteAsJsonAsync(
+            new
+            {
+                message =
+                    "Server is busy. Please try again shortly."
+            }
+        );
+    }
+});
+
+
+app.UseAuthentication();
 
 app.UseRateLimiter();
 
@@ -151,7 +298,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-
-
-
-
